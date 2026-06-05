@@ -1,6 +1,8 @@
 *.log
 .DS_Store
 .env
+/bootstrap/cache/*.php
+/database/database.sqlite
 .env.backup
 .env.production
 .phpactor.json
