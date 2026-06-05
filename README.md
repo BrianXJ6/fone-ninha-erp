@@ -2,6 +2,30 @@
 
 ERP de estoque desenvolvido com **Laravel 12** (backend API) e **Vue 3 + TypeScript** (frontend desacoplado), containerizado com Docker.
 
+Algumas considerações...
+
+- Como não foi especificado no teste, tomei a liberdade de optar pela versão 12 do laravel e 3 do Vue de acordo com o rumo da 1º entrevista;
+- Em relação a arquitetura tb não teve requisitos, então fiz uso nativo do Laravel apenas incluindo 2 camadas a mais, repositories e services para demonstrar uso de algumas boas práticas como SOLID e uso correto da orientação a objetos
+- As imagens docker não estão otimizadas, como é apenas um teste, foi tudo usado apenas a nível de desenvolvimento;
+- Como não foi especificado nenhuma regra para o uso do ORM arquitetura, foi realizado 80% das consultas direto pelo querybuilder mas deixei 20% feitas com queries nativas para demonstrar versatilidade entre ambas as abordagens;
+- Casos de testes não foram solicitados, porém em um desenvolvimento de alto nível isso é inegociável, nem precisa de requisitos;
+- Também como o teste foi apenas avaliativo, não foram feitas otimizações no backend nem configurações extras.
+- Frontend tbém não foi usado nenhum tipo de configurações extras pelo msm motivo a cima.
+- Front apenas foi usado tailwind para uma visibilidade mais amigável, porém nada de muitas configurações extras.
+- Optei por Javascript para acompanhar a tipagem forte do backend e manter um padrão.
+
+**OBS...**
+
+<img width="770" height="344" alt="Captura de tela 2026-06-04 144100" src="https://github.com/user-attachments/assets/88e2d55b-ed19-4b2f-a25b-d3087537dc6f" />
+
+A imagem a cima não é um erro de fato, isso vai ocorrer apenas pq o serviço do MySQL ainda n está disponível!
+
+<img width="521" height="413" alt="Captura de tela 2026-06-04 144140" src="https://github.com/user-attachments/assets/76af2d84-2c98-4047-b96d-1851fd6b3826" />
+
+Após toda disponibilidade dos serviços, tudo funcionará bem...
+
+<img width="650" height="310" alt="Captura de tela 2026-06-04 144336" src="https://github.com/user-attachments/assets/3c397d38-a032-48c3-8f2d-af4b0bb6f4c7" />
+
 ---
 
 ## Estrutura do Projeto
@@ -82,6 +106,10 @@ cd backend
 php artisan test
 ```
 
+Segue evidências...
+
+<img width="1006" height="579" alt="Captura de tela 2026-06-04 160718" src="https://github.com/user-attachments/assets/5a6813c7-cfca-4848-8dad-4589189bb1bd" />
+
 ---
 
 ## Frontend
@@ -101,7 +129,7 @@ php artisan test
 
 ```bash
 # Clone o repositório
-git clone <url-do-repositorio>
+git clone https://github.com/BrianXJ6/fone-ninha-erp
 cd fone-ninja
 
 # Sobe todos os serviços
@@ -116,7 +144,7 @@ Após o build:
 | Backend   | http://localhost:8000/api    |
 | MySQL     | localhost:3306               |
 
-> **Nota:** Na primeira inicialização, o backend aguarda o MySQL estar disponível e executa as migrations automaticamente.
+> **Nota:** Na primeira inicialização, o backend aguarda o MySQL estar disponível e executa as migrations automaticamente, favor aguardar o processo.
 
 ---
 
