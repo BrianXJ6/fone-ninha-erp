@@ -1,0 +1,53 @@
+#!/bin/sh
+set -e
+
+TIMEOUT=60
+DB_INTERVAL=3
+DB_ELAPSED=0
+
+echo "========================================="
+echo " ERP Estoque — Backend Bootstrap"
+echo "========================================="
+
+# ------------------------------------------------------------------
+# Wait for MySQL to be ready
+# ------------------------------------------------------------------
+echo "[1/4] Aguardando banco de dados..."
+until mysqladmin ping -h "$DB_HOST" -u "$DB_USERNAME" -p"$DB_PASSWORD" --silent 2>/dev/null; do
+    if [ "$DB_ELAPSED" -ge "$TIMEOUT" ]; then
+        echo "TIMEOUT: banco de dados indisponível após ${TIMEOUT}s. Continuando sem ele..."
+        break
+    fi
+    echo "  banco não disponível, aguardando ${DB_INTERVAL}s..."
+    sleep $DB_INTERVAL
+    DB_ELAPSED=$((DB_ELAPSED + DB_INTERVAL))
+done
+echo "  banco de dados pronto."
+
+# ------------------------------------------------------------------
+# .env setup
+# ------------------------------------------------------------------
+echo "[2/4] Configurando ambiente..."
+if [ ! -f /var/www/.env ]; then
+    cp /var/www/.env.example /var/www/.env
+    php /var/www/artisan key:generate --force
+fi
+
+# ------------------------------------------------------------------
+# Migrations
+# ------------------------------------------------------------------
+echo "[3/4] Executando migrations..."
+php /var/www/artisan migrate --force --no-interaction
+
+# ------------------------------------------------------------------
+# Permissions
+# ------------------------------------------------------------------
+echo "[4/4] Ajustando permissões..."
+chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache
+chmod -R 775 /var/www/storage /var/www/bootstrap/cache
+
+echo "========================================="
+echo " Bootstrap concluído!"
+echo "========================================="
+
+exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf
