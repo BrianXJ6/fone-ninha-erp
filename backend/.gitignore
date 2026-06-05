@@ -3,6 +3,7 @@
 .env
 /bootstrap/cache/*.php
 /database/database.sqlite
+/README.md
 .env.backup
 .env.production
 .phpactor.json

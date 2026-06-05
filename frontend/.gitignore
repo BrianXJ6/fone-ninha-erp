@@ -9,6 +9,8 @@ lerna-debug.log*
 
 node_modules
 dist
+README.md
+src/components/HelloWorld.vue
 dist-ssr
 *.local
 
