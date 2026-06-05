@@ -1,0 +1,83 @@
+services:
+
+  # ── MySQL 8.0 LTS ────────────────────────────────────────────────
+  mysql:
+    image: mysql:8.0
+    container_name: erp_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_secret
+      MYSQL_DATABASE: erp_estoque
+      MYSQL_USER: erp_user
+      MYSQL_PASSWORD: erp_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - erp_mysql_data:/var/lib/mysql
+    networks:
+      - erp_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "erp_user", "-perp_password"]
+      interval: 10s
+      retries: 5
+      timeout: 5s
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+
+  # ── Laravel Backend ───────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: erp_backend
+    restart: unless-stopped
+    environment:
+      APP_NAME: "ERP Estoque"
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: http://localhost:8000
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: erp_estoque
+      DB_USERNAME: erp_user
+      DB_PASSWORD: erp_password
+      CACHE_STORE: file
+      SESSION_DRIVER: file
+      QUEUE_CONNECTION: sync
+    ports:
+      - "8000:80"
+    volumes:
+      - erp_backend_storage:/var/www/storage
+    networks:
+      - erp_network
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  # ── Vue 3 Frontend ────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: http://localhost:8000/api
+    container_name: erp_frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    networks:
+      - erp_network
+    depends_on:
+      - backend
+
+networks:
+  erp_network:
+    driver: bridge
+
+volumes:
+  erp_mysql_data:
+    driver: local
+  erp_backend_storage:
+    driver: local
